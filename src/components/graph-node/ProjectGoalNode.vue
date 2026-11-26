@@ -15,13 +15,15 @@ import { NODE_TEXT, STATUS_NAME } from './types'
 const props = withDefaults(defineProps<{
   status?: ProjectGoalStatus
   label: string
+  /** Render just the icon when the host owns the label placement. */
+  showLabel?: boolean
   done?: number
   total?: number
   variant?: GraphNodeVariant
   /** The meta line of the sheet form (default: `done/total GOALS · n%`). */
   meta?: string
   class?: HTMLAttributes['class']
-}>(), { status: 'ongoing', done: 0, total: 1, variant: 'default' })
+}>(), { status: 'ongoing', done: 0, total: 1, variant: 'default', showLabel: true })
 
 const sheet = computed(() => props.variant === 'sheet')
 // Sheet form: the 220 × 248 drawing scaled to 104px tall (92px wide).
@@ -82,7 +84,7 @@ const chip = computed(() => ({
     :data-variant="variant"
     :class="cn('inline-flex items-center text-foreground', sheet ? 'flex-row gap-3' : 'w-55 flex-col gap-2.5 pt-1', props.class)"
   >
-    <NodeLabel v-if="sheet" side="left" :title="label" :meta="meta ?? `${done}/${total} GOALS · ${Math.round(p * 100)}%`" weight="project"><slot /></NodeLabel>
+    <NodeLabel v-if="sheet && showLabel" side="left" :title="label" :meta="meta ?? `${done}/${total} GOALS · ${Math.round(p * 100)}%`" weight="project"><slot /></NodeLabel>
     <div :class="sheet ? 'relative h-26 w-23 shrink-0 overflow-hidden' : 'contents'">
     <div class="relative h-62 w-55 shrink-0" :style="sheet ? SHEET_SCALE : undefined">
       <svg
@@ -133,7 +135,7 @@ const chip = computed(() => ({
     </div>
     </div>
     <div v-if="!sheet" class="flex max-w-full flex-col items-center gap-1.5">
-      <NodeLabel :title="label" :meta="`${done}/${total} GOALS · ${Math.round(p * 100)}%`" weight="project"><slot /></NodeLabel>
+      <NodeLabel v-if="showLabel" :title="label" :meta="`${done}/${total} GOALS · ${Math.round(p * 100)}%`" weight="project"><slot /></NodeLabel>
       <span
         data-slot="graph-node-chip"
         class="inline-flex h-6 items-center border-(length:--stroke) border-[color:var(--ink)] px-2 font-mono text-[0.625rem] font-medium tracking-[0.08em]"
