@@ -44,6 +44,18 @@ export const LAB_ICONS = {
   external: 'M10 4H4v16h16v-6 M14 4h6v6 M20 4l-9 9',
   text: 'M4 6h16 M4 12h16 M4 18h10',
   changes: 'M12 3v10 M7 8h10 M7 19h10',
+  // Markdown editor toolbar (labmate panel, Artifacts page): heading is an H; bold is a B of two chamfered bowls; code is
+  // a pair of 45° angle brackets; list is three short ticks with lines; checklist is a ticked line over an open box;
+  // table is a frame with a header rule and one column rule; preview is an eye — a chamfered lozenge with a square pupil
+  // (the rendered view); source is a pair of braces (the markdown text).
+  heading: 'M5 4v16 M19 4v16 M5 12h14',
+  bold: 'M6 4h8l3 3v2l-3 3H6z M6 12h9l3 3v2l-3 3H6z',
+  code: 'M9 6l-6 6 6 6 M15 6l6 6-6 6',
+  list: 'M4 6h1 M9 6h12 M4 12h1 M9 12h12 M4 18h1 M9 18h12',
+  checklist: 'M3 7l2 2 4-4 M13 7h8 M3 14h6v6H3z M13 17h8',
+  table: 'M3 5h18v14H3z M3 10h18 M10 5v14',
+  preview: 'M3 12l4-4h10l4 4-4 4H7z M10 10h4v4h-4z',
+  source: 'M9 4H7v6l-2 2 2 2v6h2 M15 4h2v6l2 2-2 2v6h-2',
 } as const
 
 export type LabIconName = keyof typeof LAB_ICONS

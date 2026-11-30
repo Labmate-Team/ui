@@ -198,8 +198,9 @@ a node is styled from outside.
   group whose frame already reads as the control (GraphZoom's cells) — a
   standalone ghost button keeps its marks. Don't strip them with classes.
 - Icons: use `LabIcon` (the set in `lab-icon/icons.ts`: the design doc's 27,
-  plus minus / fit / focus / layers and trash / thumb / external / text /
-  changes; stroke by size: 16→2, 20→1.75, 24→1.5, 32→1.25). A new icon is
+  plus minus / fit / focus / layers, trash / thumb / external / text /
+  changes and the editor toolbar's heading / bold / code / list / checklist /
+  table / preview / source; stroke by size: 16→2, 20→1.75, 24→1.5, 32→1.25). A new icon is
   straight segments on the 24px grid inside the 2px padding, at 0° / 45° /
   60° / 90°, and must still read at 16px. Lucide glyphs inside components are forced to mitred
   joins and square caps.
