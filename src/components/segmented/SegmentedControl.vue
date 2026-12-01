@@ -30,15 +30,24 @@ let userMotionPending = false
 const active = computed<T | undefined>(() => props.modelValue ?? props.items[0]?.value)
 
 function sync(animate = false) {
-  const el = root.value?.querySelector<HTMLElement>('[data-active="true"]')
-  if (!el)
+  const host = root.value
+  const el = host?.querySelector<HTMLElement>('[data-active="true"]')
+  if (!host || !el)
     return
   motion.value = animate
+  // Measured from the boxes, not offsetLeft / offsetTop: those round to whole pixels, and the items sit --stroke (1.5px)
+  // inside the frame, so a rounded offset put the thumb half a pixel low and its corner poked out of the frame's cut
+  // corner. The ratio undoes a scale transform on an ancestor (the computed width is untransformed and unrounded, the
+  // rects are transformed; box-sizing is border-box).
+  const box = host.getBoundingClientRect()
+  const at = el.getBoundingClientRect()
+  const cssWidth = Number.parseFloat(getComputedStyle(host).width)
+  const k = cssWidth > 0 && box.width > 0 ? box.width / cssWidth : 1
   indicator.value = {
-    left: el.offsetLeft,
-    top: el.offsetTop,
-    width: el.offsetWidth,
-    height: el.offsetHeight,
+    left: (at.left - box.left) / k,
+    top: (at.top - box.top) / k,
+    width: at.width / k,
+    height: at.height / k,
   }
   if (!animate) {
     if (motionFrame)

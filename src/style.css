@@ -936,6 +936,14 @@
       scale 0.16s ease,
       opacity 0.12s ease;
   }
+  /* On the first or the last item the thumb takes that item's outer corner (the frame's chamfer inside its edge), so
+     its fill never pokes past the frame's cut corner; between items it keeps the chip chamfer. */
+  [data-slot="segmented"] [data-segment-thumb]:has(~ [data-segment-item]:first-of-type[data-active="true"]) {
+    border-top-left-radius: calc(var(--chamfer-control) - var(--stroke));
+  }
+  [data-slot="segmented"] [data-segment-thumb]:has(~ [data-segment-item]:last-of-type[data-active="true"]) {
+    border-bottom-right-radius: calc(var(--chamfer-control) - var(--stroke));
+  }
   [data-slot="segmented"] [data-segment-thumb][data-motion="false"] {
     transition: none;
   }
