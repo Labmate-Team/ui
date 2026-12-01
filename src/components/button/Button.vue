@@ -15,11 +15,12 @@ interface Props extends PrimitiveProps {
   tone?: 'default' | 'muted'
   /** Ghost only: no resting mark at all — the icon plate (icon sizes) and the text underline (§7.13) are dropped, the
    *  hover / press chip stays. For buttons inside a framed group whose frame already reads as the control (GraphZoom's
-   *  cells, an editor toolbar's cells); a standalone ghost button keeps its marks. A bare button is one CELL of that
-   *  frame: it has no chamfer of its own (only the frame is cut), except that the first cell's top-left and the last
-   *  cell's bottom-right follow the frame's control chamfer inside its stroke edge, so a fill (hover chip, pressed)
-   *  meets the frame and the 1px dividers flush. `aria-pressed="true"` fills it Ink with a Paper glyph; its focus ring
-   *  is drawn inside it (style.css). */
+   *  cells, an editor toolbar's cells); a standalone ghost button keeps its marks. Placed directly in a frame that
+   *  carries `data-cell-frame`, a bare button is one CELL of it: no chamfer of its own (only the frame is cut), except
+   *  that the first cell's top-left and the last cell's bottom-right follow the frame's control chamfer inside its
+   *  stroke edge, so a fill (hover chip, pressed) meets the frame and the 1px dividers flush; `aria-pressed="true"`
+   *  fills it Ink with a Paper glyph; its focus ring is drawn inside it (style.css). Outside such a frame none of this
+   *  applies. */
   bare?: boolean
   /** Corner shape, orthogonal to size. `circle` forces rounded-full over the
    *  size's rounded-md — use with size="icon"/"icon-sm" for a round icon button
@@ -61,10 +62,19 @@ const isDisabled = computed(() =>
   isNativeButton.value && (props.disabled || props.loading) ? true : undefined,
 )
 const resolvedVariant = computed<ButtonVariants['variant']>(() => props.variant ?? 'default')
-// A bare ghost is a cell (see `bare`): square, the outer corners follow the frame (rounded-md, --stroke edge); pressed
-// (aria-pressed="true") it is a plain Ink fill with a Paper glyph, up to the dividers and the frame. No focus shadow ring
-// (it would spill over the frame and the next cell): the focus outline is drawn inside the cell (style.css).
-const BARE_CELL = 'rounded-none first:rounded-tl-[calc(var(--chamfer-control)-var(--stroke))] last:rounded-br-[calc(var(--chamfer-control)-var(--stroke))] aria-pressed:bg-foreground aria-pressed:text-background focus-visible:ring-0'
+// A bare ghost directly inside a cell frame ([data-cell-frame], see `bare`) is a cell: square, the outer corners follow the
+// frame (rounded-md, --stroke edge); pressed (aria-pressed="true") it is a plain Ink fill with a Paper glyph, up to the
+// dividers and the frame. No focus shadow ring (it would spill over the frame and the next cell): the focus outline is
+// drawn inside the cell (style.css). Every class is gated on the frame, so a bare button anywhere else keeps its look.
+// (Written out in full: Tailwind only generates the classes it finds verbatim in the source.)
+const BARE_CELL = [
+  '[[data-cell-frame]>&]:rounded-none',
+  '[[data-cell-frame]>&]:first:rounded-tl-[calc(var(--chamfer-control)-var(--stroke))]',
+  '[[data-cell-frame]>&]:last:rounded-br-[calc(var(--chamfer-control)-var(--stroke))]',
+  '[[data-cell-frame]>&]:aria-pressed:bg-foreground',
+  '[[data-cell-frame]>&]:aria-pressed:text-background',
+  '[[data-cell-frame]>&]:focus-visible:ring-0',
+].join(' ')
 const buttonClass = computed(() =>
   cn(
     buttonVariants({ variant: resolvedVariant.value, size: props.size, shape: props.shape }),

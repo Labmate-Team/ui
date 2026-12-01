@@ -197,12 +197,14 @@ a node is styled from outside.
   underline, the plain hover / press chip. Only for buttons inside a framed
   group whose frame already reads as the control (GraphZoom's cells, an editor
   toolbar's cells) — a standalone ghost button keeps its marks. Don't strip them
-  with classes. A bare button is a cell of that frame (Ink `--stroke` edge,
-  `rounded-md`, 1px dividers): it has no chamfer of its own — only the frame is
-  cut, and the first cell's top-left and the last cell's bottom-right follow the
-  frame inside its edge — so its fills meet the frame and the dividers flush;
+  with classes. The frame (Ink `--stroke` edge, `rounded-md`, 1px dividers)
+  carries `data-cell-frame`, and a bare button that is its direct child is a
+  cell: it has no chamfer of its own — only the frame is cut, and the first
+  cell's top-left and the last cell's bottom-right follow the frame inside its
+  edge — so its fills meet the frame and the dividers flush;
   `aria-pressed="true"` is a plain Ink fill with a Paper glyph, and its focus
-  ring sits inside the cell (Paper on a pressed cell). Hosts don't paint the
+  ring sits inside the cell (Paper on a pressed cell). Outside a cell frame a
+  bare button keeps the plain ghost chip and focus ring. Hosts don't paint the
   pressed fill or re-cut the corners themselves.
 - Icons: use `LabIcon` (the set in `lab-icon/icons.ts`: the design doc's 27,
   plus minus / fit / focus / layers, trash / thumb / external / text /

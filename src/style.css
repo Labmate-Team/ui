@@ -2747,12 +2747,12 @@ svg.lucide {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-/* A bare ghost is a cell of a framed group: its focus ring is drawn inside the cell (2px in from its edge), so it never
-   covers the frame or the next cell; on a pressed (Ink) cell the ring is Paper. */
-[data-button][data-variant="ghost"][data-bare]:focus-visible {
+/* A bare ghost directly in a cell frame ([data-cell-frame], see Button's `bare`) is a cell: its focus ring is drawn inside
+   the cell (2px in from its edge), so it never covers the frame or the next cell; on a pressed (Ink) cell the ring is Paper. */
+[data-cell-frame] > [data-button][data-variant="ghost"][data-bare]:focus-visible {
   outline-offset: -4px;
 }
-[data-button][data-variant="ghost"][data-bare][aria-pressed="true"]:focus-visible {
+[data-cell-frame] > [data-button][data-variant="ghost"][data-bare][aria-pressed="true"]:focus-visible {
   outline-color: var(--background);
 }
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="pin-input-slot"]):focus,
