@@ -15,7 +15,11 @@ interface Props extends PrimitiveProps {
   tone?: 'default' | 'muted'
   /** Ghost only: no resting mark at all — the icon plate (icon sizes) and the text underline (§7.13) are dropped, the
    *  hover / press chip stays. For buttons inside a framed group whose frame already reads as the control (GraphZoom's
-   *  cells); a standalone ghost button keeps its marks. */
+   *  cells, an editor toolbar's cells); a standalone ghost button keeps its marks. A bare button is one CELL of that
+   *  frame: it has no chamfer of its own (only the frame is cut), except that the first cell's top-left and the last
+   *  cell's bottom-right follow the frame's control chamfer inside its stroke edge, so a fill (hover chip, pressed)
+   *  meets the frame and the 1px dividers flush. `aria-pressed="true"` fills it Ink with a Paper glyph; its focus ring
+   *  is drawn inside it (style.css). */
   bare?: boolean
   /** Corner shape, orthogonal to size. `circle` forces rounded-full over the
    *  size's rounded-md — use with size="icon"/"icon-sm" for a round icon button
@@ -57,9 +61,14 @@ const isDisabled = computed(() =>
   isNativeButton.value && (props.disabled || props.loading) ? true : undefined,
 )
 const resolvedVariant = computed<ButtonVariants['variant']>(() => props.variant ?? 'default')
+// A bare ghost is a cell (see `bare`): square, the outer corners follow the frame (rounded-md, --stroke edge); pressed
+// (aria-pressed="true") it is a plain Ink fill with a Paper glyph, up to the dividers and the frame. No focus shadow ring
+// (it would spill over the frame and the next cell): the focus outline is drawn inside the cell (style.css).
+const BARE_CELL = 'rounded-none first:rounded-tl-[calc(var(--chamfer-control)-var(--stroke))] last:rounded-br-[calc(var(--chamfer-control)-var(--stroke))] aria-pressed:bg-foreground aria-pressed:text-background focus-visible:ring-0'
 const buttonClass = computed(() =>
   cn(
     buttonVariants({ variant: resolvedVariant.value, size: props.size, shape: props.shape }),
+    resolvedVariant.value === 'ghost' && props.bare && props.shape !== 'circle' && BARE_CELL,
     resolvedVariant.value === 'ghost' && props.tone === 'muted' && 'text-muted-foreground',
     props.block && 'w-full',
     props.class,
