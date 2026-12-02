@@ -7,7 +7,8 @@ import { LabIcon } from '../lab-icon'
 // The graph's zoom control (labmate panel): one compact Ink-edged strip — zoom out · the scale · zoom in | fit. 36px
 // cells (the icon-sm rung) on hairline dividers, 39px tall with the edge; clicking the scale goes back to 100%. The host
 // owns the zoom state and places the strip (the panel docks it in the page's bottom-right corner). The cells are `bare`
-// ghost buttons: the strip's edge already reads as the control, so no icon plate and no underline on the scale.
+// ghost buttons in a cell frame (`data-cell-frame`): the strip's edge already reads as the control, so no icon plate and
+// no underline on the scale, and the hover chip fills its cell flush to the edge and the dividers.
 const props = withDefaults(defineProps<{
   /** The current scale, as a whole percentage. */
   percent: number
@@ -24,6 +25,7 @@ const emit = defineEmits<{ zoomIn: [], zoomOut: [], reset: [], fit: [] }>()
 <template>
   <div
     data-slot="graph-zoom"
+    data-cell-frame
     role="group"
     :class="cn('inline-flex items-stretch bg-background border-(length:--stroke) border-foreground rounded-md', props.class)"
   >

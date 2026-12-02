@@ -3,12 +3,15 @@ import type { HTMLAttributes } from 'vue'
 import type { SegmentedItem } from '.'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cn } from '#/lib/utils'
+import { LabIcon } from '../lab-icon'
 
 const props = defineProps<{
   /** Selected value (v-model). Falls back to the first item when unset. */
   modelValue?: T
   items: SegmentedItem<T>[]
   ariaLabel?: string
+  /** Control height: `default` 44px, `sm` 36px (the small rung, beside a sm Select trigger or Button). */
+  size?: 'sm' | 'default'
   class?: HTMLAttributes['class']
 }>()
 
@@ -27,15 +30,24 @@ let userMotionPending = false
 const active = computed<T | undefined>(() => props.modelValue ?? props.items[0]?.value)
 
 function sync(animate = false) {
-  const el = root.value?.querySelector<HTMLElement>('[data-active="true"]')
-  if (!el)
+  const host = root.value
+  const el = host?.querySelector<HTMLElement>('[data-active="true"]')
+  if (!host || !el)
     return
   motion.value = animate
+  // Measured from the boxes, not offsetLeft / offsetTop: those round to whole pixels, and the items sit --stroke (1.5px)
+  // inside the frame, so a rounded offset put the thumb half a pixel low and its corner poked out of the frame's cut
+  // corner. The ratio undoes a scale transform on an ancestor (the computed width is untransformed and unrounded, the
+  // rects are transformed; box-sizing is border-box).
+  const box = host.getBoundingClientRect()
+  const at = el.getBoundingClientRect()
+  const cssWidth = Number.parseFloat(getComputedStyle(host).width)
+  const k = cssWidth > 0 && box.width > 0 ? box.width / cssWidth : 1
   indicator.value = {
-    left: el.offsetLeft,
-    top: el.offsetTop,
-    width: el.offsetWidth,
-    height: el.offsetHeight,
+    left: (at.left - box.left) / k,
+    top: (at.top - box.top) / k,
+    width: at.width / k,
+    height: at.height / k,
   }
   if (!animate) {
     if (motionFrame)
@@ -97,6 +109,7 @@ function clearPress() {
     data-slot="segmented"
     role="radiogroup"
     :aria-label="ariaLabel"
+    :data-size="size === 'sm' ? 'sm' : undefined"
     :class="cn(props.class)"
   >
     <div
@@ -113,6 +126,9 @@ function clearPress() {
       :data-active="active === item.value"
       :aria-checked="active === item.value"
       :disabled="item.disabled"
+      :data-icon-only="item.icon ? 'true' : undefined"
+      :aria-label="item.icon ? (item.label ?? String(item.value)) : undefined"
+      :title="item.icon ? (item.label ?? String(item.value)) : undefined"
       @pointerdown="onDown(item)"
       @pointerup="clearPress"
       @pointerleave="clearPress"
@@ -123,7 +139,10 @@ function clearPress() {
         name="item"
         :item="item"
       >
-        {{ item.label ?? item.value }}
+        <LabIcon v-if="item.icon" :name="item.icon" :size="16" />
+        <template v-else>
+          {{ item.label ?? item.value }}
+        </template>
       </slot>
     </button>
   </div>
