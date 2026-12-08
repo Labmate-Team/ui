@@ -59,6 +59,8 @@ export const LAB_ICONS = {
   table: 'M3 5h18v14H3z M3 10h18 M10 5v14',
   preview: 'M3 12l4-4h10l4 4-4 4H7z M10 10h4v4h-4z',
   source: 'M9 4H7v6l-2 2 2 2v6h2 M15 4h2v6l2 2-2 2v6h-2',
+  // Account: logout is a door open on the right with an arrow leaving through it (the sidebar's account row).
+  logout: 'M13 4H4v16h9 M9 12h11 M16 8l4 4-4 4',
 } as const
 
 export type LabIconName = keyof typeof LAB_ICONS
