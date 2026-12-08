@@ -3,6 +3,8 @@ import { h } from 'vue'
 import { LAB_ICON_NAMES, LabIcon } from '#/components/lab-icon'
 
 const SIZES = ['16', '20', '24', '32'] as const
+const ANNOTATION_ICONS = ['trash', 'thumb', 'external', 'text', 'changes'] as const
+const EDITOR_ICONS = ['heading', 'bold', 'code', 'list', 'checklist', 'table', 'preview', 'source'] as const
 
 export const labIconSpec: ComponentSpec = {
   id: 'lab-icon',
@@ -21,6 +23,28 @@ export const labIconSpec: ComponentSpec = {
       render: () => LAB_ICON_NAMES.map(name =>
         h('span', { class: 'flex w-20 flex-col items-center gap-2' }, [
           h(LabIcon, { name, size: 24 }),
+          h('span', { class: 'text-data text-subtle-foreground' }, name),
+        ])),
+    },
+    {
+      name: 'Annotation icons',
+      nameZh: '批注用的图标',
+      note: 'Suggest deleting, like, open in a new tab, the body, what changed — at 16, 20 and 24px.',
+      noteZh: '建议删除、赞、在新标签页打开、正文、改动——16、20、24px。',
+      render: () => ANNOTATION_ICONS.map(name =>
+        h('span', { class: 'flex w-24 flex-col items-center gap-2' }, [
+          h('span', { class: 'flex items-end gap-3' }, ([16, 20, 24] as const).map(size => h(LabIcon, { name, size }))),
+          h('span', { class: 'text-data text-subtle-foreground' }, name),
+        ])),
+    },
+    {
+      name: 'Editor toolbar icons',
+      nameZh: '编辑器工具栏的图标',
+      note: 'Heading, bold, inline code, bullet list, task list, table; the rendered view and the markdown source — at 16, 20 and 24px.',
+      noteZh: '标题、粗体、行内代码、无序列表、任务列表、表格; 所见与源码——16、20、24px。',
+      render: () => EDITOR_ICONS.map(name =>
+        h('span', { class: 'flex w-24 flex-col items-center gap-2' }, [
+          h('span', { class: 'flex items-end gap-3' }, ([16, 20, 24] as const).map(size => h(LabIcon, { name, size }))),
           h('span', { class: 'text-data text-subtle-foreground' }, name),
         ])),
     },
