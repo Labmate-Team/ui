@@ -19,6 +19,8 @@ import { STATUS_NAME, NODE_TEXT } from './types'
 const props = withDefaults(defineProps<{
   status?: MilestoneStatus
   label: string
+  /** Render just the icon when the host owns the label placement. */
+  showLabel?: boolean
   /** The due line, e.g. `DUE NOV 14`. */
   due?: string
   daysLeft?: number
@@ -32,7 +34,7 @@ const props = withDefaults(defineProps<{
   /** The meta line of the sheet form (falls back to `due`). */
   meta?: string
   class?: HTMLAttributes['class']
-}>(), { status: 'locked', daysLeft: 0, totalDays: 30, reqDone: 0, reqTotal: 0, ring: true, variant: 'default' })
+}>(), { status: 'locked', daysLeft: 0, totalDays: 30, reqDone: 0, reqTotal: 0, ring: true, variant: 'default', showLabel: true })
 
 const sheet = computed(() => props.variant === 'sheet')
 // Sheet form: the 200px drawing scaled to 60% and cropped to the 120px square around the gem (centre 100, 104).
@@ -86,7 +88,7 @@ const name = computed(() => STATUS_NAME[props.status === 'not-started' ? 'not-st
     :data-variant="variant"
     :class="cn('inline-flex items-center text-foreground', sheet ? 'flex-row gap-3' : 'w-55 flex-col gap-2.5 pt-1', props.class)"
   >
-    <NodeLabel v-if="sheet" side="left" :title="label" :meta="meta ?? due" weight="milestone"><slot /></NodeLabel>
+    <NodeLabel v-if="sheet && showLabel" side="left" :title="label" :meta="meta ?? due" weight="milestone"><slot /></NodeLabel>
     <div :class="sheet ? 'relative size-18 shrink-0 overflow-hidden' : 'contents'">
     <div class="relative size-50 shrink-0" :style="sheet ? SHEET_CROP : undefined">
       <template v-if="ring && !sheet">
@@ -124,7 +126,7 @@ const name = computed(() => STATUS_NAME[props.status === 'not-started' ? 'not-st
     </div>
     </div>
     <div v-if="!sheet" class="flex max-w-full flex-col items-center gap-1.5">
-      <NodeLabel :title="label" :meta="due" weight="milestone"><slot /></NodeLabel>
+      <NodeLabel v-if="showLabel" :title="label" :meta="due" weight="milestone"><slot /></NodeLabel>
       <span
         data-slot="graph-node-chip"
         class="inline-flex h-6 items-center border-(length:--stroke) px-2 font-mono text-[0.625rem] font-medium tracking-[0.08em]"
