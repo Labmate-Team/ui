@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 import type { MatePickerCandidate, MatePickerRole, MatePickerRow } from './types'
+import type { MateKind } from '#/components/mate-avatar'
 import { useId } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 import { Command, CommandGroup, CommandItem, CommandKeyBridge, CommandList } from '#/components/command'
@@ -14,16 +15,19 @@ import { TextButton } from '#/components/text-button'
 import { menuLabelClass } from '#/lib/menu'
 import { cn } from '#/lib/utils'
 
-// Mate picker — add people by searching. The host owns the data: it fetches `candidates` for the `query` (v-model) and
+// Mate picker — add mates by searching. The host owns the data: it fetches `candidates` for the `query` (v-model) and
 // turns add / remove / role events into its own list; the picker only composes.
-// - Chosen people, one row each: avatar, name (+ note chip), a role Select, a remove TextButton. The avatar is the
-//   Select's height (md = 36px = the sm trigger), so the row's boxes share one top and bottom edge.
+// - Chosen mates, one row each: avatar, name (+ note chip), a role Select, a remove TextButton. The avatar is the
+//   Select's height (md = 36px = the sm trigger), so the row's boxes share one top and bottom edge. A row with `roleFixed`
+//   has the role's label as plain text in a box of the Select's size and inset, so the roles line up down the list; it is a
+//   named group, not a disabled control: nothing to focus or open, and its name and value are both read out.
+// - `kind` (per row and per candidate) is the avatar's shape. A human's label may carry an id tail, so initials derived from
+//   it would mislead: the octagon stays blank. An agent's name is its own, so its hexagon shows the initials.
 // - Below them a search field (search glyph + input). While it has text and focus, a floating Command list anchored to it
-//   shows the candidates not chosen yet (avatar, name, note chip, hint on the right). Avatars are plain human octagons: a
-//   label may carry an id tail, so initials derived from it would mislead. Focus stays in the Input (CommandKeyBridge): ↑/↓ move the
-//   highlight, Enter adds the highlighted row (each result set opens with its first row highlighted), Esc closes the list
-//   until the text changes or the field is focused again. While there is text, Enter never submits a surrounding form;
-//   keys during IME composition are left alone.
+//   shows the candidates not chosen yet (avatar, name, note chip, hint on the right). Focus stays in the Input
+//   (CommandKeyBridge): ↑/↓ move the highlight, Enter adds the highlighted row (each result set opens with its first row
+//   highlighted), Esc closes the list until the text changes or the field is focused again. While there is text, Enter
+//   never submits a surrounding form; keys during IME composition are left alone.
 // - Adding clears the query and keeps focus in the Input, ready for the next person.
 // Status lines (loading, no matches, footer) take the quiet menu label rung. Strings default to English; hosts localize
 // through the *Text / *Label props.
@@ -38,7 +42,7 @@ const props = withDefaults(defineProps<{
   loadingText?: string
   emptyText?: string
   removeLabel?: string
-  /** Accessible name of a row's role Select. */
+  /** Accessible name of a row's role: its Select, or the plain text of a fixed one. */
   roleLabel?: (row: MatePickerRow) => string
   class?: HTMLAttributes['class']
 }>(), {
@@ -69,6 +73,16 @@ const visible = computed(() => props.candidates.filter(c => !props.selected.some
 // A new result set mounts a fresh list, so its first row is the highlighted one (never a row that just left).
 const listKey = computed(() => visible.value.map(c => c.id).join('\n'))
 const open = computed(() => focused.value && !dismissed.value && query.value.trim() !== '')
+
+// '' keeps a human's octagon blank; undefined lets MateAvatar derive an agent's initials from its name.
+function initialsFor(kind: MateKind | undefined): string | undefined {
+  return kind === 'agent' ? undefined : ''
+}
+
+// A role the host doesn't offer (any more) shows as its value.
+function roleText(value: string): string {
+  return props.roles.find(r => r.value === value)?.label ?? value
+}
 
 function add(c: MatePickerCandidate): void {
   emit('add', c)
@@ -112,12 +126,21 @@ function onInteractOutside(e: Event): void {
 <template>
   <div data-slot="mate-picker" :class="cn('flex flex-col gap-3', props.class)">
     <div v-for="row in selected" :key="row.id" data-slot="mate-picker-row" class="flex items-center gap-3">
-      <MateAvatar kind="human" :name="row.label" initials="" size="md" />
+      <MateAvatar :kind="row.kind ?? 'human'" :name="row.label" :initials="initialsFor(row.kind)" size="md" />
       <span class="min-w-0 flex-1 truncate text-control" :title="row.label">{{ row.label }}</span>
       <TagChip v-if="row.note">
         {{ row.note }}
       </TagChip>
-      <Select :model-value="row.role" @update:model-value="(v) => emit('update:role', row.id, String(v))">
+      <div
+        v-if="row.roleFixed"
+        data-slot="mate-picker-role"
+        role="group"
+        :aria-label="roleLabel(row)"
+        class="flex h-9 w-30 items-center px-3 text-body text-muted-foreground"
+      >
+        <span class="truncate">{{ roleText(row.role) }}</span>
+      </div>
+      <Select v-else :model-value="row.role" @update:model-value="(v) => emit('update:role', row.id, String(v))">
         <SelectTrigger size="sm" class="w-30" :aria-label="roleLabel(row)">
           <SelectValue />
         </SelectTrigger>
@@ -169,7 +192,7 @@ function onInteractOutside(e: Event): void {
             <CommandList :id="listId">
               <CommandGroup>
                 <CommandItem v-for="c in visible" :key="c.id" :value="c.id" @select="add(c)">
-                  <MateAvatar kind="human" :name="c.label" initials="" size="sm" />
+                  <MateAvatar :kind="c.kind ?? 'human'" :name="c.label" :initials="initialsFor(c.kind)" size="sm" />
                   <span class="min-w-0 truncate">{{ c.label }}</span>
                   <TagChip v-if="c.note">
                     {{ c.note }}
