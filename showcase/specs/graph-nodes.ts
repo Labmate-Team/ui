@@ -1,10 +1,37 @@
-import type { ComponentSpec } from '../lib/spec'
+import type { Component } from 'vue'
+import type { ComponentSpec, ControlSpec, ExampleSpec, SpecState } from '../lib/spec'
 import { h } from 'vue'
-import { GoalNode, GRAPH_NODE_VARIANTS, MilestoneNode, NodeGlyph, ProjectGoalNode, StartNode, TaskNode } from '#/components/graph-node'
+import { GoalNode, GRAPH_NODE_OUTLINE_TONES, GRAPH_NODE_OUTLINES, GRAPH_NODE_VARIANTS, MilestoneNode, NodeGlyph, ProjectGoalNode, StartNode, TaskNode } from '#/components/graph-node'
 import { WORK_STATUSES } from '#/components/status-chip'
 
 const MILESTONE_STATUSES = ['locked', 'ready', 'not-started', 'ongoing', 'completed', 'halted'] as const
 const PROJECT_STATUSES = ['not-started', 'ongoing', 'completed', 'halted'] as const
+
+// The outline form is the same two knobs on all five nodes.
+const OUTLINE_CONTROLS: ControlSpec[] = [
+  { kind: 'enum', key: 'outline', label: 'Outline', options: ['none', ...GRAPH_NODE_OUTLINES], default: 'none', display: 'segmented' },
+  { kind: 'enum', key: 'outlineTone', label: 'Outline tone', options: GRAPH_NODE_OUTLINE_TONES, default: 'default', display: 'segmented', when: state => state.outline !== 'none' },
+]
+const outlineProps = (state: SpecState) => ({
+  outline: state.outline === 'none' ? undefined : state.outline as never,
+  outlineTone: state.outlineTone as never,
+})
+// One section per node page: solid and dashed in both forms, then the muted tone on a sheet.
+function outlineExample(node: Component, props: Record<string, unknown>): ExampleSpec {
+  return {
+    name: 'Outline only',
+    nameZh: '只画轮廓',
+    note: 'A graph that is not the live one: solid exists in it, dashed does not yet, muted is gone. No status, glyph or progress.',
+    noteZh: '不是现在的图时: 实线是那张图里有的, 虚线是还没有的, muted 是去掉的。不画状态、字形与进度。',
+    render: () => [
+      h(node, { ...props, outline: 'solid' }),
+      h(node, { ...props, outline: 'dashed' }),
+      h(node, { ...props, variant: 'sheet', outline: 'solid' }),
+      h(node, { ...props, variant: 'sheet', outline: 'dashed' }),
+      h(node, { ...props, variant: 'sheet', outline: 'solid', outlineTone: 'muted' }),
+    ],
+  }
+}
 
 export const startNodeSpec: ComponentSpec = {
   id: 'start-node',
@@ -17,6 +44,7 @@ export const startNodeSpec: ComponentSpec = {
     { kind: 'boolean', key: 'showLabel', label: 'Show label', default: true },
     { kind: 'enum', key: 'variant', label: 'Variant', options: GRAPH_NODE_VARIANTS, default: 'default', display: 'segmented' },
     { kind: 'boolean', key: 'level', label: 'Start of a level', default: false },
+    ...OUTLINE_CONTROLS,
   ],
   examples: [
     {
@@ -25,8 +53,9 @@ export const startNodeSpec: ComponentSpec = {
       note: 'The sheet variant puts the label on the left at 40px; `level` is the smaller mark at the bottom of an inner sheet.',
       render: () => [h(StartNode, { variant: 'sheet', label: 'Start', meta: 'KICKOFF' }), h(StartNode, { variant: 'sheet', level: true, label: 'Start', meta: 'OPEN · NOV 03' })],
     },
+    outlineExample(StartNode, { label: 'Start', meta: 'KICKOFF' }),
   ],
-  render: state => h(StartNode, { label: String(state.label), meta: String(state.meta), showLabel: Boolean(state.showLabel), variant: state.variant as never, level: Boolean(state.level) }),
+  render: state => h(StartNode, { label: String(state.label), meta: String(state.meta), showLabel: Boolean(state.showLabel), variant: state.variant as never, level: Boolean(state.level), ...outlineProps(state) }),
 }
 
 export const taskNodeSpec: ComponentSpec = {
@@ -42,6 +71,7 @@ export const taskNodeSpec: ComponentSpec = {
     { kind: 'boolean', key: 'lit', label: 'Traced', default: false },
     { kind: 'string', key: 'label', label: 'Label', default: 'Draft intro section' },
     { kind: 'string', key: 'code', label: 'Code', default: 'LAB-201' },
+    ...OUTLINE_CONTROLS,
   ],
   examples: [
     {
@@ -64,6 +94,7 @@ export const taskNodeSpec: ComponentSpec = {
         h(TaskNode, { variant: 'sheet', status: 'not-started', inside: true, label: 'A task that holds other tasks and has a long title that wraps and is cut', meta: 'LAB-205 · NOT STARTED' }),
       ],
     },
+    outlineExample(TaskNode, { label: 'Run baseline', code: 'LAB-204' }),
   ],
   render: state => h(TaskNode, {
     status: state.status as never,
@@ -73,6 +104,7 @@ export const taskNodeSpec: ComponentSpec = {
     lit: Boolean(state.lit),
     label: String(state.label),
     code: String(state.code),
+    ...outlineProps(state),
   }),
 }
 
@@ -88,6 +120,7 @@ export const goalNodeSpec: ComponentSpec = {
     { kind: 'enum', key: 'variant', label: 'Variant', options: GRAPH_NODE_VARIANTS, default: 'default', display: 'segmented' },
     { kind: 'boolean', key: 'inside', label: 'Has an inside', default: false },
     { kind: 'string', key: 'label', label: 'Label', default: 'RQ1 · Which factors drive the effect?' },
+    ...OUTLINE_CONTROLS,
   ],
   examples: [
     {
@@ -105,6 +138,7 @@ export const goalNodeSpec: ComponentSpec = {
       nameZh: '纸上的样子',
       render: () => [h(GoalNode, { variant: 'sheet', inside: true, status: 'ongoing', done: 3, total: 7, label: 'RQ1 · Which factors drive the effect?', meta: '3/7 · ONGOING' })],
     },
+    outlineExample(GoalNode, { label: 'RQ2', meta: '5 TASKS INSIDE' }),
   ],
   render: state => h(GoalNode, {
     status: state.status as never,
@@ -113,6 +147,7 @@ export const goalNodeSpec: ComponentSpec = {
     variant: state.variant as never,
     inside: Boolean(state.inside),
     label: String(state.label),
+    ...outlineProps(state),
   }),
 }
 
@@ -132,6 +167,7 @@ export const milestoneNodeSpec: ComponentSpec = {
 
     { kind: 'string', key: 'label', label: 'Label', default: 'Submit paper' },
     { kind: 'string', key: 'due', label: 'Due', default: 'DUE NOV 14' },
+    ...OUTLINE_CONTROLS,
   ],
   examples: [
     {
@@ -155,6 +191,7 @@ export const milestoneNodeSpec: ComponentSpec = {
         h(MilestoneNode, { variant: 'sheet', status: 'completed', label: 'Submit paper', meta: 'NOV 14 · DELIVERED' }),
       ],
     },
+    outlineExample(MilestoneNode, { label: 'Submit paper', due: 'DUE NOV 14', meta: 'NOV 14' }),
   ],
   render: state => h(MilestoneNode, {
     status: state.status as never,
@@ -166,6 +203,7 @@ export const milestoneNodeSpec: ComponentSpec = {
     variant: state.variant as never,
     label: String(state.label),
     due: String(state.due),
+    ...outlineProps(state),
   }),
 }
 
@@ -180,6 +218,7 @@ export const projectGoalNodeSpec: ComponentSpec = {
     { kind: 'number', key: 'total', label: 'Total', default: 5, min: 1, max: 50 },
     { kind: 'enum', key: 'variant', label: 'Variant', options: GRAPH_NODE_VARIANTS, default: 'default', display: 'segmented' },
     { kind: 'string', key: 'label', label: 'Label', default: 'Map the drivers of the effect' },
+    ...OUTLINE_CONTROLS,
   ],
   examples: [
     {
@@ -192,6 +231,7 @@ export const projectGoalNodeSpec: ComponentSpec = {
       nameZh: '纸上的样子',
       render: () => [h(ProjectGoalNode, { variant: 'sheet', status: 'ongoing', done: 2, total: 5, label: 'Map the drivers of the effect', meta: 'PROJECT GOAL · 2/5 GOALS' })],
     },
+    outlineExample(ProjectGoalNode, { label: 'Project aim', meta: 'PROJECT GOAL' }),
   ],
   render: state => h(ProjectGoalNode, {
     status: state.status as never,
@@ -199,6 +239,7 @@ export const projectGoalNodeSpec: ComponentSpec = {
     total: Number(state.total),
     variant: state.variant as never,
     label: String(state.label),
+    ...outlineProps(state),
   }),
 }
 

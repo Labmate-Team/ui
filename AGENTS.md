@@ -169,6 +169,21 @@ labels by setting `--graph-label-opacity` on an ancestor, and enlarges a
 label against a shrunken node with `--graph-label-scale`; nothing else about
 a node is styled from outside.
 
+**The outline form.** A graph that is not the live one — a plan's draft, a past
+version — draws its nodes with `outline` (`GRAPH_NODE_OUTLINES`: `solid` for a
+node that exists in what is drawn, `dashed` for one that does not exist yet) on
+any of the five nodes, in either variant and at the same box: the shape's
+outline over a hollow fill (`--node-hollow`) with its facet seams as thin ribs
+(`--node-rib`; the `ribs` of each shape in `geometry.ts`, beside its facets).
+Status means nothing there, so nothing in the status planes is drawn — no
+facets in status colour, status glyph, goal progress, chalice liquid,
+countdown ring, lock pips, chip or light; a goal's and the project goal's
+meta line is the host's `meta` alone. `inside` still draws its badge.
+Strokes keep one screen weight whatever the size (outline 1.5px, ribs 1px,
+dashes 5px on 3px). Its ink is the node edge; `outlineTone="muted"`
+(`GRAPH_NODE_OUTLINE_TONES`) draws it in `--node-edge-muted` (Ash), for a
+node drawn as gone. A host never colours an outline itself.
+
 **LabMate control rules (design doc controls board).**
 - Fields are framed in Ink at rest (`--field-edge-rest` = `--border-hairline`);
   focus keeps the frame and adds the trace light (`--trace-light`, a 3px Pulse

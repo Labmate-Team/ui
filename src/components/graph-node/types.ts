@@ -17,6 +17,17 @@ export type { WorkStatus }
  */
 export const GRAPH_NODE_VARIANTS = ['default', 'sheet'] as const
 export type GraphNodeVariant = typeof GRAPH_NODE_VARIANTS[number]
+/**
+ * The outline form of a node, for a graph that is not the live one (a plan's draft, a past version): the shape's
+ * outline alone over a hollow fill, its facet seams as thin ribs — no status planes, status glyph, progress (goal
+ * facets, chalice liquid, countdown ring, lock pips), chip or light. `solid` is a node that exists in what is drawn,
+ * `dashed` one that does not exist yet. Without it a node is drawn as usual.
+ */
+export const GRAPH_NODE_OUTLINES = ['solid', 'dashed'] as const
+export type GraphNodeOutline = typeof GRAPH_NODE_OUTLINES[number]
+/** The ink of the outline form: `default` is the node edge (Ink; Paper in dark), `muted` is Ash (a node drawn as gone). */
+export const GRAPH_NODE_OUTLINE_TONES = ['default', 'muted'] as const
+export type GraphNodeOutlineTone = typeof GRAPH_NODE_OUTLINE_TONES[number]
 /** The drawn box of each shape in the sheet form (px); hosts centre a node on its shape with these. `mark` is the Start of a level. */
 export const SHEET_NODE_BOX = { start: 40, mark: 30, task: 36, goal: 60, milestone: 72, projectGoal: { w: 92, h: 104 } } as const
 

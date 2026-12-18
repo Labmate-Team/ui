@@ -1720,6 +1720,12 @@
   /* Graph-node outline, countdown ring and lock pips: Ink on Paper, Paper on
      an Ink page (Ink and Paper swap roles in dark). */
   --node-edge: var(--ink);
+  /* The outline form of a graph node (`outline` on the node components): the
+     edge of a node drawn as gone, the hollow inside the outline (it hides the
+     sheet's grid and lines behind the shape) and the thin facet seams. */
+  --node-edge-muted: var(--ash);
+  --node-hollow: var(--paper);
+  --node-rib: var(--fog);
   /* Empty cell of a load bar / timeline grid line (§12.1, §13). */
   --cell-empty: var(--well-deep);
   --icon-plate-hover: var(--well-deep);
@@ -1963,6 +1969,8 @@
   --icon-plate: var(--graphite);
   --agent-edge: var(--paper);
   --node-edge: var(--paper);
+  --node-hollow: var(--ink);
+  --node-rib: var(--slate);
   --cell-empty: var(--slate);
   --icon-plate-hover: var(--slate);
   --disabled-foreground: var(--steel);
