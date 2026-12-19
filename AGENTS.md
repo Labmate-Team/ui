@@ -169,6 +169,9 @@ labels by setting `--graph-label-opacity` on an ancestor, and enlarges a
 label against a shrunken node with `--graph-label-scale`; nothing else about
 a node is styled from outside.
 
+`TaskNode` 的 `exploration` 和 `workgraphTag` 分别在右上和左下标记探索与分支结果，
+保留右下角的展开标识。轮廓图不显示这两种运行标记。
+
 **The outline form.** A graph that is not the live one — a plan's draft, a past
 version — draws its nodes with `outline` (`GRAPH_NODE_OUTLINES`: `solid` for a
 node that exists in what is drawn, `dashed` for one that does not exist yet) on

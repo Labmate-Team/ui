@@ -6,11 +6,12 @@ import { cn } from '#/lib/utils'
 import { TASK_FACET_TONES } from './facets'
 import { TASK_GEOMETRY } from './geometry'
 import { STATUS_GLYPH, statusPlanes } from '../status-chip/glyphs'
+import LabIcon from '../lab-icon/LabIcon.vue'
 import InsideBadge from './InsideBadge.vue'
 import NodeLabel from './NodeLabel.vue'
 import NodeOutline from './NodeOutline.vue'
 import PriorityLight from './PriorityLight.vue'
-import { STATUS_NAME } from './types'
+import { NODE_TEXT, STATUS_NAME } from './types'
 
 // Task node (§8): a diamond of four facets in its status planes, 56px; the
 // status glyph sits in the middle. Priority lights the task only while it is
@@ -28,6 +29,9 @@ const props = withDefaults(defineProps<{
   variant?: GraphNodeVariant
   /** Holds other nodes: draws the stacked-layers badge. */
   inside?: boolean
+  /** 嵌套探索中，节点可以同时是探索父任务和上层的胜出分支。 */
+  exploration?: boolean
+  workgraphTag?: 'pruned' | 'promoted' | null
   /** Traced (§10.5) — lit regardless of priority. */
   lit?: boolean
   showLabel?: boolean
@@ -81,6 +85,12 @@ const name = computed(() => props.outline
         </template>
       </svg>
       <InsideBadge v-if="inside" :size="px" />
+      <span v-if="exploration && !outline" data-slot="graph-node-exploration" class="pointer-events-none absolute -right-1 -top-1 inline-flex bg-brand text-brand-foreground">
+        <LabIcon name="explore" :size="16" :label="NODE_TEXT.exploration" />
+      </span>
+      <span v-if="workgraphTag && !outline" data-slot="graph-node-result" class="pointer-events-none absolute -left-1 -bottom-1 inline-flex bg-background text-foreground">
+        <LabIcon :name="workgraphTag === 'pruned' ? 'prune' : 'promote'" :size="16" :label="NODE_TEXT[workgraphTag]" />
+      </span>
     </span>
     <NodeLabel v-if="!sheet && showLabel" :title="label" :meta="meta ?? code" weight="task"><slot /></NodeLabel>
   </div>
