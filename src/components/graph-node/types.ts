@@ -53,6 +53,9 @@ export const NODE_TEXT = {
   halted: 'HALTED',
   daysLeft: (n: number) => `${n} DAYS LEFT`,
   goalMet: 'PROJECT GOAL MET',
+  exploration: 'Exploration',
+  pruned: 'Pruned',
+  promoted: 'Promoted',
 }
 
 /** Override node words and status names (host i18n). Call before the first render. */
