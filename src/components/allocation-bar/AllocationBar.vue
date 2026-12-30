@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '../tooltip'
+import { allocationPattern } from './pattern'
 
 const props = defineProps<{
   label: string
-  segments: readonly { label: string; percent: number; tone?: 1 | 2 | 3 | 4 | 5 }[]
+  segments: readonly {
+    label: string
+    percent: number
+    tone?: 1 | 2 | 3 | 4 | 5
+    pattern?: number
+    valueLabel?: string
+    unallocated?: boolean
+  }[]
+  patternInk?: string
   /** Omit for the compact distribution. Zero makes the whole remainder draggable. */
   modelValue?: number
   color?: string
@@ -17,7 +27,17 @@ const moving = ref<number>()
 const remaining = computed(() => Math.max(0, 100 - props.segments.reduce((sum, s) => sum + s.percent, 0)))
 const cut = computed(() => Math.min(remaining.value, Math.max(0, props.modelValue ?? 0)))
 const lead = computed(() => remaining.value - cut.value)
-const summary = computed(() => props.segments.map((s) => s.label + ' ' + s.percent + '%').join(', '))
+const displaySegments = computed(() =>
+  props.segments.map((s) => ({
+    description: [s.label, s.percent + '%', s.valueLabel].filter(Boolean).join(' · '),
+    unallocated: s.unallocated,
+    style: {
+      width: s.percent + '%',
+      backgroundColor: s.unallocated ? '#f5f5f5' : props.color || 'var(--chart-' + (s.tone ?? 1) + ')',
+      ...allocationPattern(s.unallocated ? 0 : (s.pattern ?? 0), props.patternInk),
+    },
+  })),
+)
 
 function start(e: PointerEvent) {
   if (!e.isPrimary || e.button !== 0) return
@@ -48,17 +68,24 @@ function key(e: KeyboardEvent) {
   <div
     v-if="modelValue === undefined"
     data-slot="allocation-bar"
-    role="img"
-    class="flex h-2 w-full overflow-hidden border border-foreground bg-muted"
-    :aria-label="[label, summary].filter(Boolean).join(', ')"
-    :title="summary"
+    role="group"
+    class="distribution"
+    :aria-label="label"
   >
-    <span
-      v-for="(s, i) in segments"
-      :key="i"
-      aria-hidden="true"
-      :style="{ width: s.percent + '%', backgroundColor: 'var(--chart-' + (s.tone ?? 1) + ')' }"
-    />
+    <TooltipProvider :delay-duration="150">
+      <Tooltip v-for="(s, i) in displaySegments" :key="i">
+        <TooltipTrigger as-child>
+          <span
+            tabindex="0"
+            role="img"
+            :aria-label="s.description"
+            :data-part="s.unallocated ? 'unallocated' : 'assigned'"
+            :style="s.style"
+          />
+        </TooltipTrigger>
+        <TooltipContent>{{ s.description }}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   </div>
   <div
     v-else
@@ -110,3 +137,26 @@ function key(e: KeyboardEvent) {
     </span>
   </div>
 </template>
+
+<style scoped>
+.distribution {
+  display: flex;
+  width: 100%;
+  height: 14px;
+}
+.distribution > span {
+  cursor: help;
+  box-shadow: inset 0 0 0 1px #0005;
+}
+.distribution > span + span {
+  border-left: 1px solid white;
+}
+.distribution > span[data-part='unallocated'] {
+  box-shadow: none;
+  border: 1px dashed #888;
+}
+.distribution > span:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+</style>
