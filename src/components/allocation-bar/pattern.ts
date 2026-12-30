@@ -15,8 +15,9 @@ export function allocationPattern(index: number, ink = '#111b') {
     checks,
   ]
   const backgroundImage = patterns[index % patterns.length] ?? stripe(135)
-  return {
-    backgroundImage,
-    backgroundSize: backgroundImage === dots || backgroundImage === checks ? '6px 6px' : 'auto',
+  if (backgroundImage === dots) {
+    // Center each row in its half of the bar, including in the small legend swatch.
+    return { backgroundImage, backgroundSize: 'min(50%, 6px) 50%', backgroundRepeat: 'round repeat' }
   }
+  return { backgroundImage, backgroundSize: backgroundImage === checks ? '6px 6px' : 'auto' }
 }
