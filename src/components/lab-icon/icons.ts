@@ -2,6 +2,8 @@
 // on a 24px grid with 2px padding. Rendered with miter joins and square caps.
 export const LAB_ICONS = {
   project: 'M9 3h6 M10 3v6l-6 12h16l-6-12V3 M7 15h10',
+  // Costs: an octagonal coin with a squared dollar sign.
+  cost: 'M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z M15 8.5H9V12h6v3.5H9 M12 7v1.5 M12 15.5V17',
   overview: 'M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z',
   kanban: 'M3 4h5v16H3z M10 4h5v10h-5z M17 4h4v7h-4z',
   week: 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M7 14h2 M11 14h2 M15 14h2',
@@ -24,6 +26,8 @@ export const LAB_ICONS = {
   promote: 'M4 20h16 M12 16V4 M5 11l7-7 7 7',
   experiment: 'M8 3h8 M9 3v14l3 4 3-4V3 M9 12h6',
   memory: 'M12 3l9 4-9 4-9-4z M3 12l9 4 9-4 M3 17l9 4 9-4',
+  // Resource rack with two bays, status lights and opposite chamfered corners.
+  resource: 'M6 3h15v7H3V6z M7 6.5h.25 M14 6.5h3 M3 14h18v4l-3 3H3z M7 17.5h.25 M14 17.5h3',
   compute: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
   search: 'M10 3l6 3.5v7L10 17l-6-3.5v-7z M15 15l6 6',
   settings: 'M12 2l9 5v10l-9 5-9-5V7z M12 9l3 1.5v3L12 15l-3-1.5v-3z',
