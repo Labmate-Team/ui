@@ -2,6 +2,8 @@
 // on a 24px grid with 2px padding. Rendered with miter joins and square caps.
 export const LAB_ICONS = {
   project: 'M9 3h6 M10 3v6l-6 12h16l-6-12V3 M7 15h10',
+  // Costs: an octagonal coin with a squared dollar sign.
+  cost: 'M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z M15 8.5H9V12h6v3.5H9 M12 7v1.5 M12 15.5V17',
   overview: 'M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z',
   kanban: 'M3 4h5v16H3z M10 4h5v10h-5z M17 4h4v7h-4z',
   week: 'M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M7 14h2 M11 14h2 M15 14h2',
