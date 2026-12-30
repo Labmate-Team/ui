@@ -33,8 +33,8 @@ const displaySegments = computed(() =>
     unallocated: s.unallocated,
     style: {
       width: s.percent + '%',
-      backgroundColor: s.unallocated ? '#f5f5f5' : props.color || 'var(--chart-' + (s.tone ?? 1) + ')',
-      ...allocationPattern(s.unallocated ? 0 : (s.pattern ?? 0), props.patternInk),
+      backgroundColor: props.color || 'var(--chart-' + (s.tone ?? 1) + ')',
+      ...(s.unallocated ? { backgroundImage: 'none' } : allocationPattern(s.pattern ?? 0, props.patternInk)),
     },
   })),
 )
@@ -150,10 +150,6 @@ function key(e: KeyboardEvent) {
 }
 .distribution > span + span {
   border-left: 1px solid white;
-}
-.distribution > span[data-part='unallocated'] {
-  box-shadow: none;
-  border: 1px dashed #888;
 }
 .distribution > span:focus-visible {
   outline: 2px solid currentColor;
