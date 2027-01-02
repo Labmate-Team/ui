@@ -28,6 +28,15 @@ export const LAB_ICONS = {
   memory: 'M12 3l9 4-9 4-9-4z M3 12l9 4 9-4 M3 17l9 4 9-4',
   // Resource rack with two bays, status lights and opposite chamfered corners.
   resource: 'M6 3h15v7H3V6z M7 6.5h.25 M14 6.5h3 M3 14h18v4l-3 3H3z M7 17.5h.25 M14 17.5h3',
+  // Resource inventory: an AI sparkle, a database cylinder and a GPU board.
+  model: 'M10 4l2.5 6.5L19 13l-6.5 2.5L10 22l-2.5-6.5L1 13l6.5-2.5z M19 2v5 M16.5 4.5h5',
+  database: 'M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0 M3 6v12a9 3.5 0 0 0 18 0V6 M3 12a9 3.5 0 0 0 18 0',
+  gpu: 'M2 5h20v12H2z M6 17v3h8v-3 M7 8h4l2 3-2 3H7l-2-3z M17 9v4',
+  sidebarOpen: 'M3 4h18v16H3z M9 4v16 M14 9l3 3-3 3',
+  sidebarClose: 'M3 4h18v16H3z M9 4v16 M17 9l-3 3 3 3',
+  chevronDown: 'M7 10l5 5 5-5',
+  help: 'M7 3h10l4 4v10l-4 4H7l-4-4V7z M9 9l2-2h3l2 2v2l-4 2v1 M12 17h.01',
+  refresh: 'M21 4v6h-6 M21 10l-6-6H9L3 10 M3 20v-6h6 M3 14l6 6h6l6-6',
   compute: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
   search: 'M10 3l6 3.5v7L10 17l-6-3.5v-7z M15 15l6 6',
   settings: 'M12 2l9 5v10l-9 5-9-5V7z M12 9l3 1.5v3L12 15l-3-1.5v-3z',
